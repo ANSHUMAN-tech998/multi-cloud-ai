@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-10-11T07:34:53.276568+00:00",
+  "window_days": 7,
+  "rows_evaluated": 1060,
+  "psi_threshold": 0.2,
+  "max_psi": 4.8813,
+  "drift_detected": true,
+  "retraining_recommended": true,
+  "feature_drift": {
+    "cpu_percent": {
+      "current_mean": 1.347,
+      "baseline_mean": 1.35,
+      "z_mean_shift": -0.037,
+      "std_ratio": 0.5409,
+      "psi": 0.99,
+      "status": "CRITICAL DRIFT"
+    },
+    "memory_percent": {
+      "current_mean": 46.227,
+      "baseline_mean": 46.2,
+      "z_mean_shift": 0.015,
+      "std_ratio": 1.011,
+      "psi": 0.537,
+      "status": "CRITICAL DRIFT"
+    },
+    "latency_ms": {
+      "current_mean": 3.0142,
+      "baseline_mean": 3.42,
+      "z_mean_shift": -0.1942,
+      "std_ratio": 0.1994,
+      "psi": 4.8813,
+      "status": "CRITICAL DRIFT"
+    },
+    "packet_loss_percent": {
+      "current_mean": 0.0,
+      "baseline_mean": 0.0,
+      "z_mean_shift": 0.0,
+      "std_ratio": 0.0,
+      "psi": 0.0,
+      "status": "STABLE"
+    }
+  }
+}

@@ -1,0 +1,204 @@
+================================================================================
+AI-POWERED MULTI-CLOUD MANAGEMENT SYSTEM — SYSTEM EXECUTION & ISSUES LOG
+================================================================================
+Generated: September 20, 2026
+Target Environment: Windows 11 / Node v24.19.0 / Python 3.12.10
+Run Configuration: Strict Pure Database Mode (No dummy / simulated fallback data)
+Services Running:
+  - Backend API:  http://localhost:8000 (FastAPI / Uvicorn PID: 8836)
+  - Frontend UI:  http://localhost:5173 (React / Vite Dev Server)
+================================================================================
+
+SUMMARY OF RUN EXECUTION:
+--------------------------------------------------------------------------------
+Both the FastAPI backend and React/Vite frontend servers were started and are
+actively running. Per your instruction to eliminate all dummy data, the frontend
+mock simulation loops (including the 2.5-second random micro-fluctuation generator,
+synthetic incident detectors, and hardcoded baseline metrics) have been removed.
+The system now strictly awaits and displays ONLY records returned from the database.
+
+During startup, execution, and data-flow verification, several critical issues
+preventing full live end-to-end database telemetry were identified and analyzed.
+Below is the full technical breakdown of each issue, root cause, and exact fix.
+
+================================================================================
+ISSUE 1: REMOTE AWS RDS POSTGRESQL DATABASE UNREACHABLE (CONNECTION TIMEOUT)
+================================================================================
+Component: Backend Database Layer (backend/app/database.py, setup_db.py, run_predictions.py)
+Severity: CRITICAL (Blocks all live database queries)
+
+1. Description:
+   The backend database configuration in backend/.env points to an AWS RDS instance:
+   DATABASE_URL=postgresql://postgres:Anshu268@multicloud-db.cvs2smawsfl5.ap-south-1.rds.amazonaws.com:5432/postgres
+
+   When attempting to connect or query tables (metrics, predictions, alerts, migration_events),
+   the connection hangs and times out after 10-30 seconds with an OperationalError.
+
+2. Exact Error Output:
+   psycopg2.OperationalError: connection to server at
+   "multicloud-db.cvs2smawsfl5.ap-south-1.rds.amazonaws.com" (13.207.160.2), port 5432 failed: timeout expired /
+   Connection timed out (0x0000274C/10060)
+   Is the server running on that host and accepting TCP/IP connections?
+
+   PowerShell Network Verification:
+   Test-NetConnection -ComputerName "multicloud-db.cvs2smawsfl5.ap-south-1.rds.amazonaws.com" -Port 5432
+   Result: WARNING: TCP connect to (13.207.160.2 : 5432) failed
+
+3. Root Cause Analysis:
+   - AWS RDS Security Group Ingress Restriction: AWS RDS DB instances are secured
+     by Security Groups. The inbound rule for PostgreSQL (port 5432) is configured to
+     allow only specific IP addresses (e.g. the EC2 instance or a previous developer IP).
+   - Current Client Public IP: 49.43.27.136. Because this IP is not whitelisted in the
+     RDS Security Group inbound rules, AWS silently drops all TCP SYN packets on port 5432.
+   - Alternatively, the RDS instance "multicloud-db" may be in a "Stopped" state in the
+     AWS RDS console to save cost.
+
+4. Action Taken / Mitigation:
+   - Added `connect_timeout=3` to SQLAlchemy engine creation in backend/app/database.py
+     so that the server fails fast and does not hang client browser requests indefinitely.
+   - Added `GET /api/health` in backend/app/main.py which tests DB connection and returns
+     a clear JSON status (status: "ok", database: "disconnected") instead of unhandled 500s.
+
+5. How to Permanently Resolve:
+   - Option A (AWS Console): Open AWS RDS Management Console -> Databases ->
+     "multicloud-db" -> Connectivity & security -> Click the Security Group under
+     "VPC security groups" -> Inbound rules -> Edit inbound rules -> Add Rule:
+     Type: PostgreSQL, Port: 5432, Source: My IP (49.43.27.136/32) or 0.0.0.0/0 (for dev).
+   - Option B (Verify Instance State): Ensure DB instance status is "Available" (not Stopped).
+   - Option C (Local PostgreSQL): If AWS RDS is unavailable, install PostgreSQL locally or
+     run PostgreSQL in Docker, create the tables using backend/database_schema.sql, and set
+     DATABASE_URL=postgresql://postgres:postgres@localhost:5432/postgres in backend/.env.
+
+
+================================================================================
+ISSUE 2: MISSING PYTHON DEPENDENCY (`boto3`) IN BACKEND VIRTUAL ENVIRONMENT
+================================================================================
+Component: Backend AWS CloudWatch Ingestion (backend/app/cloud/aws_metrics.py)
+Severity: HIGH (Prevented metrics collection script from running)
+
+1. Description:
+   backend/app/cloud/aws_metrics.py requires `boto3` to communicate with AWS CloudWatch
+   APIs to fetch EC2 telemetry (CPUUtilization, NetworkIn, NetworkOut, etc.).
+   However, `boto3` was not listed in backend/requirements.txt and was missing from
+   the backend virtual environment.
+
+2. Exact Error Output:
+   ModuleNotFoundError: No module named 'boto3'
+
+3. Action Taken / Fixed:
+   - Installed `boto3` (v1.43.98) and its dependencies into `backend\venv`.
+   - Updated `backend/requirements.txt` to include `boto3`.
+
+
+================================================================================
+ISSUE 3: MISSING AWS CREDENTIALS ON LOCAL SYSTEM FOR METRIC INGESTION
+================================================================================
+Component: AWS Telemetry Ingestion (backend/app/cloud/aws_metrics.py, migration_trigger.py)
+Severity: HIGH (Blocks live CloudWatch metric pulling)
+
+1. Description:
+   `aws_metrics.py` calls `boto3.client("cloudwatch", region_name="ap-south-1")` to pull
+   metrics for EC2 instance `i-007480acd227f8f44`. However, no AWS credentials
+   are configured on this local machine.
+
+2. Exact Error Output:
+   botocore.exceptions.NoCredentialsError: Unable to locate credentials
+   (When running `python app/cloud/aws_metrics.py`)
+
+3. Root Cause:
+   - Neither `~/.aws/credentials` nor environment variables `AWS_ACCESS_KEY_ID` and
+     `AWS_SECRET_ACCESS_KEY` exist on the developer machine.
+   - `aws-cli` is also not installed in the system PATH.
+
+4. How to Resolve:
+   - Set environment variables or configure AWS credentials:
+     set AWS_ACCESS_KEY_ID=your_access_key
+     set AWS_SECRET_ACCESS_KEY=your_secret_key
+     set AWS_DEFAULT_REGION=ap-south-1
+   - Or run `aws configure` after installing the AWS CLI.
+
+
+================================================================================
+ISSUE 4: FRONTEND RELIANCE ON IN-MEMORY DUMMY SIMULATION INSTEAD OF PURE DB
+================================================================================
+Component: Frontend Data Layer (frontend/src/services/mockDataService.js)
+Severity: MEDIUM / REQUIREMENT VIOLATION (Now Resolved)
+
+1. Description:
+   Per the user request: "dont use any dummy data for run just the data which is coming
+   from the database".
+   Previously, `mockDataService.js` was designed as a hybrid adapter that:
+   - Seeded initial state with synthetic baseline metrics (38% CPU, 52% Mem, 42ms Latency).
+   - Ran a background `setInterval(..., 2500)` loop generating random Gaussian variations
+     for CPU, memory, latency, and packet loss.
+   - Synthetically generated in-memory anomalies and incidents using `detectAnomalies()`.
+   - In-memory 30-minute failure logs (`generate30MinLogs`) using `Math.random()`.
+   - When the backend returned 500 or timed out, it silently fell back to showing the dummy data.
+
+2. Action Taken / Fixed:
+   - Replaced all synthetic initial values with pure database-driven defaults (0 values,
+     empty history arrays, and status set to "Awaiting Database Telemetry").
+   - Completely disabled the synthetic `setInterval(..., 2500)` micro-fluctuation timer.
+   - Connected `pollBackend()` to query `/api/health`, `/api/metrics/`, `/api/predictions/`,
+     `/api/alerts/`, and `/api/migrations/latest`.
+   - Live telemetry, failure risk, prediction logs, and incidents are strictly populated
+     from database responses only.
+   - When the database is offline/unreachable, the frontend displays "DB Offline (No Dummy Data)"
+     with zeroed metrics, ensuring complete integrity and zero synthetic falsification.
+   - Added a live status indicator pill in the Topbar header displaying the real DB connection state.
+
+
+================================================================================
+ISSUE 5: DOCKER RUNTIME NOT INSTALLED / NOT IN SYSTEM PATH
+================================================================================
+Component: Local Cloud Migration Simulation (Docker-to-Docker migration)
+Severity: LOW / FEATURE-SPECIFIC
+
+1. Description:
+   README.md notes: "with migration simulated between two Docker containers standing
+   in for two different clouds."
+   However, Docker is not installed or not in the Windows PATH on this machine:
+   `docker : The term 'docker' is not recognized as the name of a cmdlet...`
+
+2. How to Resolve:
+   - If containerized failover testing is required locally, install Docker Desktop for
+     Windows and start the Docker daemon.
+   - Note that database-level failover simulation (`backend/app/routes/migrations.py`)
+     operates via PostgreSQL database records and does not require Docker to log migration steps.
+
+
+================================================================================
+ISSUE 6: LOCAL PLAYWRIGHT BROWSER DRIVER CDN DOWNLOAD FAILURE
+================================================================================
+Component: Automated Headless Browser Testing
+Severity: LOW (Local environment testing limitation)
+
+1. Description:
+   Attempting to initialize the automated browser subagent to capture browser screenshots
+   failed because Playwright CDN download returned HTTP 404 from azureedge/verizon CDNs
+   for version 1.57.0 (network driver package mismatch).
+
+2. Mitigation:
+   Verified frontend rendering via direct HTTP GET requests, Vite production build validation
+   (`npm run build`), and direct API response testing on port 8000 and port 5173.
+
+================================================================================
+HOW TO RUN THE PROJECT GOING FORWARD:
+================================================================================
+1. Start the Backend API Server:
+   cd "backend"
+   .\venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+
+2. Start the Frontend Dashboard:
+   cd "frontend"
+   npm run dev
+
+3. Verify Health:
+   Open browser at: http://localhost:5173
+   Backend Health API: http://localhost:8000/api/health
+
+4. Feed Real Data into Database (once AWS RDS Security Group is whitelisted):
+   cd "backend"
+   .\venv\Scripts\python.exe app\cloud\aws_metrics.py
+   .\venv\Scripts\python.exe run_predictions.py
+================================================================================

@@ -1,0 +1,38 @@
+{
+  "status": "calibrated",
+  "model_version": "xgb_ensemble_v2",
+  "data_source": "live_grounded_healthy_distribution",
+  "sample_size": 148272,
+  "isolation_forest": {
+    "min": 0.383,
+    "p5": 0.3979,
+    "p25": 0.4166,
+    "p50": 0.4426,
+    "p75": 0.4796,
+    "p95": 0.5557,
+    "p99": 0.6133,
+    "max": 0.7303,
+    "mean": 0.4547,
+    "std": 0.0498,
+    "offset_": -0.6133461919611177,
+    "score_definition": "-score_samples(RobustScaler(X))",
+    "direction": "higher_is_more_anomalous",
+    "baseline_band": "0.417 - 0.480"
+  },
+  "knn": {
+    "min": 0.0635,
+    "p5": 0.1022,
+    "p25": 0.1253,
+    "p50": 0.153,
+    "p75": 0.2013,
+    "p95": 0.3451,
+    "p99": 0.5548,
+    "max": 2.8907,
+    "mean": 0.1798,
+    "std": 0.0937,
+    "threshold_": 0.5679799780963295,
+    "score_definition": "decision_function(RobustScaler(X)) [k=10, Euclidean]",
+    "direction": "higher_is_more_anomalous",
+    "baseline_band": "0.13 - 0.20"
+  }
+}

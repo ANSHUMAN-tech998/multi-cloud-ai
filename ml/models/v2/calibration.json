@@ -1,0 +1,29 @@
+{
+  "model_type": "xgboost_monotonic",
+  "features": [
+    "cpu_percent",
+    "memory_percent",
+    "latency_ms",
+    "packet_loss_percent",
+    "knn_anomaly_score",
+    "iso_anomaly_score"
+  ],
+  "monotone_constraints": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "metrics": {
+    "roc_auc": 0.9998,
+    "brier_score": 0.0014,
+    "log_loss": 0.0042,
+    "train_samples": 44730,
+    "val_samples": 13932,
+    "pos_train": 420,
+    "neg_train": 44310
+  },
+  "raw_probabilities_calibrated": true
+}

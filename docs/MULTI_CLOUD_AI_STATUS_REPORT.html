@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Multi-Cloud AI - Status & Handover Report</title>
+<style>
+  @page {
+    size: A4;
+    margin: 15mm 15mm 15mm 15mm;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    background-color: #ffffff;
+    line-height: 1.5;
+    font-size: 11pt;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    border-bottom: 2px solid #3b82f6;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-size: 20pt;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+  }
+  .header .meta {
+    font-size: 9.5pt;
+    color: #64748b;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 8.5pt;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .badge-success { background: #dcfce7; color: #166534; }
+  .badge-warning { background: #fef9c3; color: #854d0e; }
+  .badge-info { background: #e0f2fe; color: #075985; }
+  .badge-danger { background: #fee2e2; color: #991b1b; }
+  
+  h2 {
+    font-size: 13pt;
+    color: #1e3a8a;
+    border-left: 4px solid #3b82f6;
+    padding-left: 8px;
+    margin-top: 18px;
+    margin-bottom: 10px;
+  }
+  h3 {
+    font-size: 11pt;
+    color: #334155;
+    margin-top: 12px;
+    margin-bottom: 6px;
+  }
+  p, ul, ol {
+    margin-top: 4px;
+    margin-bottom: 8px;
+  }
+  ul, ol {
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 3px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 9.5pt;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 10px;
+    text-align: left;
+  }
+  th {
+    background-color: #f1f5f9;
+    color: #334155;
+    font-weight: 600;
+  }
+  tr:nth-child(even) {
+    background-color: #f8fafc;
+  }
+  .code-inline {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 8.5pt;
+    background-color: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  .box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+  }
+  .box-blue {
+    background-color: #eff6ff;
+    border-color: #bfdbfe;
+  }
+  .box-green {
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+  .box-amber {
+    background-color: #fffbeb;
+    border-color: #fde68a;
+  }
+  .footer {
+    margin-top: 25px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 8px;
+    font-size: 8.5pt;
+    color: #94a3b8;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Multi-Cloud AI: Status & Handover Report</h1>
+  <div class="meta">
+    <strong>Author:</strong> Antigravity AI Coding Assistant &bull;
+    <strong>Date:</strong> November 13, 2026 &bull;
+    <strong>Current Baseline:</strong> <span class="badge badge-success">CLEAN &amp; VERIFIED</span> &bull;
+    <strong>Fence Token:</strong> #13
+  </div>
+</div>
+
+<div class="box box-green">
+  <strong>System State at Handover:</strong> Both hosts (AWS EC2 <span class="code-inline">13.234.199.70:8000</span> and Azure VM <span class="code-inline">172.198.162.220:8000</span>) are healthy and active. The authoritative cluster coordinator row on Azure PostgreSQL and AWS RDS is set to <span class="code-inline">active_writer = 'aws'</span>, <span class="code-inline">cluster_state = 'NORMAL'</span>, and fence token <strong>#13</strong>. AWS accepts mutating writes (<strong>HTTP 201 Created</strong>, ID 21), while Azure enforces standby write-fencing (<strong>HTTP 403 Forbidden</strong>). Unidirectional replication sync from AWS to Azure is active and operational (lag ~9s).
+</div>
+
+<h2>1. Executive Summary: Verification &amp; Failover Audits</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 15%;">Stage / Gate</th>
+      <th style="width: 12%;">Status</th>
+      <th style="width: 25%;">Scope</th>
+      <th>Key Evidence &amp; Accomplishments</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Pre-check</strong></td>
+      <td><span class="badge badge-success">PASSED</span></td>
+      <td>TCP Reachability</td>
+      <td>EC2:22 (SSH), EC2:8000 (HTTP), Azure:22 (SSH), Azure:8000 (HTTP) confirmed <strong>ALL OPEN</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>GATE T1.1 - T1.5</strong></td>
+      <td><span class="badge badge-success">PASSED</span></td>
+      <td>Core Telemetry &amp; Containers</td>
+      <td>Organic CloudWatch collector running on active writer; Phase 1 &amp; Phase 2 UI cache-busting configured; migration sync check fixed for Azure ID offset. Images deployed.</td>
+    </tr>
+    <tr>
+      <td><strong>STEP 1 (Demo Spike)</strong></td>
+      <td><span class="badge badge-success">PASSED</span></td>
+      <td>Phase 2 Spike Overlay</td>
+      <td>Injected demo spike with <span class="code-inline">auto_migrate=false</span>. Spike flagged <span class="code-inline">is_spike: true</span> (Metric 3740, 100.0% risk). Restored to baseline token #7.</td>
+    </tr>
+    <tr>
+      <td><strong>STEP 2 (Sim 1)</strong></td>
+      <td><span class="badge badge-success">PASSED</span></td>
+      <td>Predictive Failover</td>
+      <td>Spike injected with <span class="code-inline">auto_migrate=true</span> (Event #1000000013). 5-step pipeline completed in 9.32s. Token raised to #8. Azure accepted first write (ID 1000000002); AWS returned 403.</td>
+    </tr>
+    <tr>
+      <td><strong>PART C (Rehearsal)</strong></td>
+      <td><span class="badge badge-success">PASSED</span></td>
+      <td>10-Min Standby Hold</td>
+      <td>Predictive failover to token #10 (Event #1000000014). System held at Azure for 10-minute observation. Restored to token #11 with AWS write ID 19.</td>
+    </tr>
+    <tr>
+      <td><strong>SIM 2 (Hard Outage)</strong></td>
+      <td><span class="badge badge-success">PASSED</span></td>
+      <td>Dual-Signal Failover</td>
+      <td>AWS EC2 stopped and RDS port 5432 rule removed. Autonomous monitor on Azure detected 3 consecutive dual failures; declared failure at 09:33:23Z, promoted Azure to token #12 at 09:33:32Z, accepted Azure write ID 1000000005 at 09:33:49Z.</td>
+    </tr>
+    <tr>
+      <td><strong>Returning Primary</strong></td>
+      <td><span class="badge badge-success">PASSED</span></td>
+      <td>Standby Boot &amp; Fencing</td>
+      <td>Returning EC2 node read authoritative Azure PG lease, booted into standby (<span class="code-inline">active_database='azure'</span>, token 12), and rejected writes with <strong>HTTP 403 Forbidden</strong>.</td>
+    </tr>
+    <tr>
+      <td><strong>Baseline Restore</strong></td>
+      <td><span class="badge badge-success">PASSED</span></td>
+      <td>Clean Baseline Restore</td>
+      <td>Executed <span class="code-inline">restore_baseline()</span>. Token incremented to <strong>#19</strong>. AWS write accepted (<strong>HTTP 201 Created</strong>, ID 24); Azure write rejected (<strong>HTTP 403 Forbidden</strong>). Sync active (lag 0s).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>2. Current Baseline Verification Evidence</h2>
+<p>Baseline restoration established the following authoritatively verified invariants across both clouds:</p>
+<ul>
+  <li><strong>Authoritative Cluster Coordinator:</strong> Both <span class="code-inline">azure_pg</span> and <span class="code-inline">aws_rds</span> report <span class="code-inline">active_writer = 'aws'</span>, <span class="code-inline">cluster_state = 'NORMAL'</span>, <span class="code-inline">fence_token = 19</span>.</li>
+  <li><strong>Compute Instance Tagging:</strong> Assigned to AWS Mumbai (<span class="code-inline">region_id = 1</span>) on both databases.</li>
+  <li><strong>HTTP Health Endpoints:</strong> Both <span class="code-inline">13.234.199.70:8000/health</span> and <span class="code-inline">172.198.162.220:8000/health</span> report HTTP 200 OK with <span class="code-inline">active_database = 'aws'</span>, <span class="code-inline">fence_token = 19</span>.</li>
+  <li><strong>HTTP Write Verification:</strong>
+    <ul>
+      <li>AWS POST to <span class="code-inline">/api/transactions/applications/create</span> &rarr; <strong>HTTP 201 Created</strong> (ID 24, <span class="code-inline">TEST-RESTORE-FINAL-AWS-1794565091</span>)</li>
+      <li>Azure POST to <span class="code-inline">/api/transactions/applications/create</span> &rarr; <strong>HTTP 403 Forbidden</strong> (<span class="code-inline">node_role: standby</span>)</li>
+    </ul>
+  </li>
+  <li><strong>Replication &amp; Telemetry:</strong> Unidirectional AWS-to-Azure sync active (8,186 rows processed, replication lag 0s); organic telemetry active on AWS.</li>
+</ul>
+
+<h2>3. Data Divergence &amp; Non-Reconciled Failover Writes</h2>
+<div class="box box-amber">
+  <strong>Data Divergence Notice:</strong> After baseline restoration, rows written on Azure during failover are <strong>not reconciled back to AWS</strong> because database synchronization operates strictly unidirectional from AWS to Azure. The following Azure-origin test rows (IDs &ge; 1,000,000,000) represent permanent data divergence between the two cloud databases:
+  <ul>
+    <li><span class="code-inline">id = 1000000000</span>: <span class="code-inline">TEST-FAILOVER-MIGRATION-1793539289</span> (Azure historical failover row)</li>
+    <li><span class="code-inline">id = 1000000001</span>: <span class="code-inline">TEST-FAILOVER-MIGRATION-1794472248</span> (Azure migration internal probe, Stage 5 of Event #1000000013)</li>
+    <li><span class="code-inline">id = 1000000002</span>: <span class="code-inline">TEST-FAILOVER-AZURE-1794472252</span> (Azure Sim 1 post-failover write verification)</li>
+    <li><span class="code-inline">id = 1000000003</span>: <span class="code-inline">TEST-FAILOVER-MIGRATION-1794487781</span> (Azure migration internal probe, Stage 5 of Event #1000000014)</li>
+    <li><span class="code-inline">id = 1000000004</span>: <span class="code-inline">TEST-FAILOVER-HOLD-REHEARSAL-1794487785</span> (Azure Part C post-failover write verification during hold)</li>
+    <li><span class="code-inline">id = 1000000005</span>: <span class="code-inline">TEST-FAILOVER-SIM2-FINAL-1794562430</span> (Azure Sim 2 hard outage post-failover write verification)</li>
+    <li><span class="code-inline">id = 1000000006</span>: <span class="code-inline">TEST-PREDICTIVE-AZURE-1794563991</span> (Azure migration probe, Stage 5 of Event #1000000015 rollback)</li>
+    <li><span class="code-inline">id = 1000000007</span>: <span class="code-inline">TEST-PREDICTIVE-AZURE-1794564771</span> (Azure migration probe, Stage 5 of Event #1000000016 rollback)</li>
+    <li><span class="code-inline">id = 1000000008</span>: <span class="code-inline">TEST-PREDICTIVE-AZURE-1794564868</span> (Azure migration probe, Stage 5 of Event #1000000017 completed)</li>
+    <li><span class="code-inline">id = 1000000009</span>: <span class="code-inline">TEST-DEMO-SPIKE-AZURE-1794564870</span> (Azure demo_spike user post-failover write verification)</li>
+  </ul>
+</div>
+
+<h2>4. System Limitations &amp; Operational Constraints</h2>
+<div class="box box-blue">
+  <strong>Documented Platform Limitations:</strong>
+  <ol>
+    <li><strong>Split-brain under full network partition not proven:</strong> While write-fencing and lease checking prevent dual primaries when nodes communicate with the authoritative coordinator, behavior during a total bilateral partition between AWS and Azure where each node becomes completely isolated from the other cloud is not proven.</li>
+    <li><strong>No automated failback or reconciliation:</strong> Failback is manual (<span class="code-inline">restore_baseline</span>). After restore, rows written on Azure during failover are not reconciled back to AWS (sync is AWS to Azure only).</li>
+    <li><strong>Data-loss window in a sudden outage:</strong> In an abrupt outage, data loss is bounded by the synchronization interval plus sync execution time (about 5 to 7 minutes).</li>
+    <li><strong>Predictive migration replication gap:</strong> Writes accepted by AWS between the final sync (<span class="code-inline">verify_db_sync</span>) and the promotion fence (<span class="code-inline">promote_replica</span>) are not replicated to Azure.</li>
+    <li><strong>Migration verification coverage:</strong> Automated verification (<span class="code-inline">verify_table_sync</span>) covers 4 of 12 tables (<span class="code-inline">users</span>, <span class="code-inline">cloud_regions</span>, <span class="code-inline">instances</span>, <span class="code-inline">applications</span>), leaving the remaining 8 tables unverified prior to cut-over.</li>
+    <li><strong>App-tier partial failure behavior:</strong> If only the AWS EC2 application tier fails while AWS RDS stays up, no failover occurs because the monitor requires dual-signal failure; Azure serves reads only.</li>
+    <li><strong>Coordinator-unreachable fallback:</strong> If the authoritative coordinator becomes unreachable, nodes fall back to their last-known state for 60 seconds, after which all mutating writes are rejected.</li>
+  </ol>
+</div>
+
+<h2>5. Host &amp; Environment Reference</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Component</th>
+      <th>Host / IP</th>
+      <th>Role</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AWS Primary</td>
+      <td><span class="code-inline">13.234.199.70:8000</span></td>
+      <td>Active Writer / EC2 Primary Host</td>
+      <td>Healthy (Cluster state: NORMAL, Token: 13, Accepts writes 201)</td>
+    </tr>
+    <tr>
+      <td>Azure Standby</td>
+      <td><span class="code-inline">172.198.162.220:8000</span></td>
+      <td>Standby Node / Failover Target</td>
+      <td>Healthy (Cluster state: NORMAL, Token: 13, Write-fenced 403)</td>
+    </tr>
+    <tr>
+      <td>AWS RDS DB</td>
+      <td><span class="code-inline">multicloud-db.cvs2smawsfl5...</span></td>
+      <td>PostgreSQL Primary Data Store</td>
+      <td>Healthy (Cluster state: NORMAL, Token: 13, Region: 1)</td>
+    </tr>
+    <tr>
+      <td>Azure PG DB</td>
+      <td><span class="code-inline">multicloud-pg-anshu01...</span></td>
+      <td>PostgreSQL Standby / Authoritative Coord</td>
+      <td>Healthy (Authoritative lease: AWS, Token: 13, Region: 1)</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="footer">
+  Multi-Cloud AI Automated Disaster Recovery Platform &bull; Handover Report &bull; November 13, 2026
+</div>
+
+</body>
+</html>
