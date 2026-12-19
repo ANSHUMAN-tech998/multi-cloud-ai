@@ -2,7 +2,13 @@
 
 A system that watches a live cloud server, predicts failure with machine learning, and **automatically migrates the application from AWS to Azure** when predicted risk crosses 80%, with write fencing so two clouds never accept writes at the same time.
 
-> Demo video: _add link here_
+
+> Demo video: https://www.youtube.com/watch?v=LBb8aHBPixo
+
+
+## Who it's for
+
+People depend on online services the most during the winter and festive-season rush: booking trains, buying gifts, ordering food. That is also when servers are under their heaviest load. Most monitoring tools only send an alert after a failure has happened, and moving the service to another cloud is done by hand: rebuild it, copy the data, switch the traffic. This system is for teams who need a service to stay up during peak periods. It predicts the failure and moves the service before users are affected.
 
 ## Headline result
 
@@ -26,7 +32,7 @@ Monitor  ->  Predict  ->  Decide  ->  Migrate  ->  Verify  ->  Report
 1. **Monitor.** CPU, memory, latency and packet loss are collected from the AWS EC2 instance and stored in PostgreSQL (AWS RDS).
 2. **Predict.** An Isolation Forest and a KNN detector each score the metrics. Their scores and the raw metrics go into an XGBoost model that outputs a 0 to 100 failure risk.
 3. **Decide.** If risk is 80% or higher and AWS is the active writer, the pipeline starts a cross-cloud migration.
-4. **Migrate (5 stages).** Health check of Azure, final AWS to Azure database sync with row verification, fence AWS and promote Azure, move the instance's cloud tag to Azure, then verify (Azure accepts a write, AWS returns 403). If verification fails, the migration rolls back to AWS.
+4. **Migrate (5 stages).** Health check of Azure, final AWS to Azure database sync with row verification, fence AWS and promote Azure, move the instance's cloud tag to Azure, then verify (Azure accepts a write, AWS returns 403). If verification fails, the migration is aborted and a rollback to AWS is attempted (the rollback path is implemented but was not exercised in our test runs).
 5. **Hard-failure path.** A separate monitor on the Azure VM fails over if both the AWS backend and RDS are unreachable for 3 checks in a row.
 
 A single saturated resource is not treated as failure. In our tests CPU alone at about 100% scored below 0.1%; the score rose sharply only when CPU, memory and latency degraded together.
@@ -42,7 +48,17 @@ A single saturated resource is not treated as failure. In our tests CPU alone at
 | Frontend | React, Vite, Tailwind |
 | Infrastructure | Terraform (AWS) |
 
-Key safety mechanisms: a monotonic **fence token** and write-fencing middleware, database sync every 5 minutes, row-count verification before cutover, and automatic rollback.
+Key safety mechanisms: a monotonic **fence token** and write-fencing middleware, database sync every 5 minutes, row-count verification before cutover, and an abort-and-rollback path.
+
+## Where AWS fits
+
+| AWS service | What it does in this project |
+|---|---|
+| EC2 (Mumbai) | Runs the monitored application and the telemetry collector. The stress tests are applied to this instance. |
+| RDS PostgreSQL | Primary database for metrics, predictions and migration records. It is the source for the sync to Azure. |
+| Terraform (AWS provider) | Provisions the AWS infrastructure as code. |
+
+Azure is the migration target: the same Docker image runs on an Azure VM with an Azure PostgreSQL standby.
 
 ## Repository layout
 
