@@ -8,7 +8,7 @@ A system that watches a live cloud server, predicts failure with machine learnin
 
 ## Who it's for
 
-People depend on online services the most during the winter and festive-season rush: booking trains, buying gifts, ordering food. That is also when servers are under their heaviest load. Most monitoring tools only send an alert after a failure has happened, and moving the service to another cloud is done by hand: rebuild it, copy the data, switch the traffic. This system is for teams who need a service to stay up during peak periods. It predicts the failure and moves the service before users are affected.
+Developers and companies running services in the cloud need a better way to manage their instances. When traffic on a server increases, the service often needs to move to another instance or another cloud. Today this is mostly manual: monitoring tools alert only after something has failed, and then someone has to rebuild the service, copy the data and switch the traffic. These techniques work, but they are slow, reactive and costly. This project shows a better way to do it. It watches each instance, predicts a failure before it happens, and automatically migrates the service to another cloud. It automates the workflow end to end and keeps cost use to a minimum, so teams can bring newer cloud technology into their current setup without rebuilding everything by hand.
 
 ## Headline result
 
