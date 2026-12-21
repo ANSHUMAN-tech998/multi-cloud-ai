@@ -3,7 +3,7 @@
 A system that watches a live cloud server, predicts failure with machine learning, and **automatically migrates the application from AWS to Azure** when predicted risk crosses 80%, with write fencing so two clouds never accept writes at the same time.
 
 
-> Demo video: https://www.youtube.com/watch?v=LBb8aHBPixo
+> Demo video: https://drive.google.com/file/d/1fHrE-0BF07TT5M1gOtiLWxO4BWNMWhVr/view?usp=sharing
 
 
 ## Who it's for
